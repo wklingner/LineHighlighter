@@ -2,7 +2,7 @@
 
 My app follows your eyes with a normal webcam and highlights the line you're reading, in any app.
 
-The main idea is that it tracks reading, not just where your eyes are pointing. Webcam eye tracking is pretty noisy - it's usually off by more than the space between two lines - so the app doesn't just jump to whatever line your gaze lands on. Instead it keeps track of where you are in the text, kind of like a person sitting next to you would. You read left to right, jump back to the start of the next line, sometimes pause, sometimes look away, and the highlight follows along.
+The main idea is that it tracks reading, not just where your eyes are pointing. Webcam eye tracking is pretty noisy and it's usually off by more than the space between two lines, so the app doesn't just jump to whatever line your gaze lands on. Instead it keeps track of where you are in the text, kind of like a person sitting next to you would. You read left to right, jump back to the start of the next line, sometimes pause, sometimes look away, and the highlight follows along.
 
 Everything runs on your own computer. Camera and screen images are never saved or sent anywhere.
 
@@ -13,7 +13,7 @@ I'm a college student and I don't want to waste money on books, so I read a lot 
 ## What you need
 
 1. A Mac on macOS 12 Monterey or newer (this is the main target). Windows 10/11 and Linux should also work but are less tested
-2. Any webcam, built in or USB - good light on your face from the front matters more than the camera
+2. Any webcam, built in or USB. Good light on your face from the front matters more than the camera
 3. Python 3.12 if you're running it from the code (3.13 won't work yet)
 4. Camera and Screen Recording permission (the Mac asks the first time)
 
