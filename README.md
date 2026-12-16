@@ -8,7 +8,7 @@ Everything runs on your own computer. Camera and screen images are never saved o
 
 ## Why I made this
 
-I'm a college student and I don't want to waste money on books, so I read a lot of free ones online. I got the idea for this when I was reading [The Strange Case of Dr Jekyll and Mr Hyde on Project Gutenberg](https://www.gutenberg.org/cache/epub/43/pg43-images.html). The page is basically one big wall of text, and I kept losing my place and having a hard time following it. I wanted something that would just keep track of the line I'm on for me, without having to buy a physical copy or use a special reading app.
+I'm a college student and I don't want to waste money on books, so I read a lot of free ones online. I got the idea for this when I was reading [The Strange Case of Dr Jekyll and Mr Hyde on Project Gutenberg](https://www.gutenberg.org/cache/epub/43/pg43-images.html). The page is full of big walls of text, and I kept losing my place and having a hard time following it. I wanted something that would just keep track of the line I'm on for me, without having to buy a physical copy or use a special reading app.
 
 ## What you need
 
