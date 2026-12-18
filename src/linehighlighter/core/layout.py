@@ -13,7 +13,10 @@ is a classical, fully-local computer-vision pipeline:
    components give word boxes.
 4. Words are chained into lines geometrically, with gaps measured relative
    to the line's own height, so any font size works without tuning.
-5. Lines are grouped into blocks (columns) by horizontal overlap and
+5. Lines cut in two by a thin mark (em dash, '=', '+') are joined back
+   together, unless the gap lines up with a column or table edge on the
+   rows above and below.
+6. Lines are grouped into blocks (columns) by horizontal overlap and
    vertical proximity, then split into paragraphs by unusually large gaps.
 
 Typical cost: 15-40 ms for a 1440x900-point screen on one core.
@@ -78,6 +81,7 @@ def detect_layout(img_bgr: np.ndarray, dpr: float = 1.0, params: LayoutParams | 
     lines = _chain_words(words, p)
     lines = [l for l in lines if l[0].w >= p.min_line_w_h * l[0].h and len(l[1]) >= 1]
     lines = _merge_overlapping(lines)
+    lines = _join_row_fragments(lines)
     if not lines:
         return Layout(width=W, height=H)
 
@@ -137,6 +141,63 @@ def _merge_overlapping(lines):
                 break
         if not merged:
             out.append((box, ws))
+    return out
+
+
+def _join_row_fragments(lines, passes=3):
+    """Run the joining until nothing changes: once neighbouring rows are repaired,
+    their old pieces no longer look like a column edge for this row."""
+    for _ in range(passes):
+        joined = _join_once(lines)
+        if len(joined) == len(lines):
+            return joined
+        lines = joined
+    return lines
+
+
+def _join_once(lines):
+    """Paragraph-aware repair of split lines.
+
+    A thin mark (em dash, '=', '+', a math symbol) is dropped as noise and can
+    leave a hole wide enough to look like a column gap, cutting one line in two.
+    A real column or table edge is a gap that *lines up* with gaps on the rows
+    above or below. A gap found on one row only is just something inside that
+    line, so the pieces are joined back together."""
+    rows = []
+    for box, ws in sorted(lines, key=lambda l: l[0].cy):
+        for r in rows:
+            b0 = r[0][0]
+            if box.y_overlap(b0) > 0.5 * min(box.h, b0.h) and max(box.h, b0.h) < 1.8 * min(box.h, b0.h):
+                r.append((box, ws))
+                break
+        else:
+            rows.append([(box, ws)])
+    for r in rows:
+        r.sort(key=lambda l: l[0].x0)
+    rows.sort(key=lambda r: r[0][0].cy)
+
+    def starts_here(row, x, tol):
+        """Does `row` have a piece that starts at about x? Real columns and table
+        cells share a left edge on row after row; pieces cut off by a dash or an
+        '=' start wherever that mark happened to be."""
+        return any(abs(b.x0 - x) < tol for b, _ in row)
+
+    out = []
+    for i, row in enumerate(rows):
+        h = sorted(b.h for b, _ in row)[len(row) // 2]
+        near = [rows[j] for j in (i - 2, i - 1, i + 1, i + 2)
+                if 0 <= j < len(rows) and abs(rows[j][0][0].cy - row[0][0].cy) < 3.0 * h]
+        merged = [list(row[0])]
+        for box, ws in row[1:]:
+            g0, g1 = merged[-1][0].x1, box.x0
+            hits = sum(starts_here(nr, box.x0, 0.8 * h) for nr in near)
+            gutter = hits >= min(2, len(near)) and hits > 0
+            if not gutter and g1 - g0 < 4.0 * h:
+                merged[-1][0] = merged[-1][0].union(box)
+                merged[-1][1] = tuple(merged[-1][1]) + tuple(ws)
+            else:
+                merged.append([box, ws])
+        out.extend((m[0], tuple(m[1])) for m in merged)
     return out
 
 
